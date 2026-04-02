@@ -664,6 +664,47 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#btn-add-experience').addEventListener('click', () => addExperienceEntry());
   $('#btn-add-project').addEventListener('click', () => addProjectEntry());
   $('#btn-refresh-resumes').addEventListener('click', loadResumeList);
+  
+  // Upload Resume
+  $('#btn-upload-resume').addEventListener('click', () => {
+    $('#resume-file-input').click();
+  });
+  $('#resume-file-input').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    try {
+      showLoading('AI is parsing your resume...');
+      const formData = new FormData();
+      formData.append('resume', file);
+      
+      const res = await fetch('/api/resume/parse-upload', {
+        method: 'POST',
+        body: formData
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Upload failed');
+      
+      if (data.resume) {
+        // Handle skills that come as strings or arrays
+        if (data.resume.skills) {
+          const sk = data.resume.skills;
+          if (typeof sk.languages === 'string') sk.languages = sk.languages.split(',').map(s => s.trim());
+          if (typeof sk.frameworks === 'string') sk.frameworks = sk.frameworks.split(',').map(s => s.trim());
+          if (typeof sk.tools === 'string') sk.tools = sk.tools.split(',').map(s => s.trim());
+          if (typeof sk.concepts === 'string') sk.concepts = sk.concepts.split(',').map(s => s.trim());
+        }
+        populateResumeForm(data.resume);
+        showToast(`Resume parsed from "${file.name}"! Review the data below.`, 'success');
+      }
+      hideLoading();
+    } catch (err) {
+      hideLoading();
+      showToast('Failed to parse resume: ' + err.message, 'error');
+    }
+    // Reset file input
+    e.target.value = '';
+  });
 
   // Jobs
   $('#btn-analyze-jobs').addEventListener('click', analyzeJobs);

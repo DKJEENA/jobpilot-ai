@@ -17,6 +17,7 @@
     "lowdb": "^5.1.0",
     "multer": "^1.4.5-lts.1",
     "nodemailer": "^6.9.16",
+    "pdf-parse": "^2.4.5",
     "puppeteer": "^23.11.1",
     "uuid": "^11.0.3"
   }

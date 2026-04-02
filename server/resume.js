@@ -5,8 +5,9 @@ import { fileURLToPath } from 'url';
 import Handlebars from 'handlebars';
 import puppeteer from 'puppeteer';
 import { v4 as uuidv4 } from 'uuid';
+import multer from 'multer';
 import db from './db.js';
-import { tailorResume } from './ai.js';
+import { tailorResume, parseResumeText } from './ai.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const router = Router();
@@ -196,6 +197,53 @@ router.get('/list', async (req, res) => {
     downloadUrl: `/api/resume/download/${r.id}`
   }));
   res.json(resumes);
+});
+
+// File upload config
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB max
+  fileFilter: (req, file, cb) => {
+    const allowed = ['.pdf', '.txt', '.doc', '.docx'];
+    const ext = '.' + file.originalname.split('.').pop().toLowerCase();
+    if (allowed.includes(ext)) cb(null, true);
+    else cb(new Error('Only PDF, TXT, DOC, DOCX files are allowed'));
+  }
+});
+
+// POST upload & parse resume
+router.post('/parse-upload', upload.single('resume'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'No file uploaded' });
+    }
+
+    let resumeText = '';
+    const ext = req.file.originalname.split('.').pop().toLowerCase();
+
+    if (ext === 'txt') {
+      resumeText = req.file.buffer.toString('utf8');
+    } else if (ext === 'pdf') {
+      // Dynamic import pdf-parse
+      const pdfParse = (await import('pdf-parse')).default;
+      const pdfData = await pdfParse(req.file.buffer);
+      resumeText = pdfData.text;
+    } else {
+      // For doc/docx, extract raw text from buffer
+      resumeText = req.file.buffer.toString('utf8').replace(/[^\x20-\x7E\n\r]/g, ' ');
+    }
+
+    if (!resumeText || resumeText.trim().length < 20) {
+      return res.status(400).json({ error: 'Could not extract text from file. Try a PDF or TXT file.' });
+    }
+
+    console.log(`📄 Parsing uploaded resume (${req.file.originalname}, ${resumeText.length} chars)`);
+    const parsedResume = await parseResumeText(resumeText);
+    res.json({ success: true, resume: parsedResume });
+  } catch (error) {
+    console.error('Resume upload/parse error:', error);
+    res.status(500).json({ error: error.message });
+  }
 });
 
 export default router;

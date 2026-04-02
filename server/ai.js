@@ -247,3 +247,82 @@ Return ONLY valid JSON, no markdown.`;
     throw new Error('Failed to parse job analysis. Please try again.');
   }
 }
+
+export async function parseResumeText(resumeText) {
+  if (!model) {
+    throw new Error('AI not initialized. Set GEMINI_API_KEY in .env');
+  }
+
+  const prompt = `You are an expert resume parser. Extract ALL information from this resume text and return it as a structured JSON object.
+
+RESUME TEXT:
+${resumeText}
+
+Return a JSON object with this EXACT structure (fill in what you find, use empty strings/arrays for missing fields):
+{
+  "name": "Full Name",
+  "email": "email@example.com",
+  "phone": "+1-XXX-XXX-XXXX",
+  "linkedin": "linkedin.com/in/...",
+  "github": "github.com/...",
+  "portfolio": "",
+  "summary": "Professional summary paragraph",
+  "education": [
+    {
+      "school": "University Name",
+      "degree": "Degree Name",
+      "location": "City, Country",
+      "dates": "Start — End",
+      "gpa": "X.X/4.0",
+      "highlights": ["Honor 1", "Activity 2"]
+    }
+  ],
+  "experience": [
+    {
+      "title": "Job Title",
+      "company": "Company Name",
+      "location": "City, Country",
+      "dates": "Start — End",
+      "bullets": ["Achievement 1", "Achievement 2", "Achievement 3"]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Project Name",
+      "technologies": "Tech1, Tech2",
+      "dates": "Start — End",
+      "bullets": ["What it does 1", "What it does 2"]
+    }
+  ],
+  "skills": {
+    "languages": "Skill1, Skill2, Skill3",
+    "frameworks": "Framework1, Framework2",
+    "tools": "Tool1, Tool2, Tool3",
+    "concepts": "Concept1, Concept2"
+  },
+  "certifications": ["Certification 1", "Certification 2"]
+}
+
+RULES:
+- Extract EVERY piece of information you can find
+- Keep bullet points as close to the original text as possible
+- For skills, categorize them sensibly into languages/frameworks/tools/concepts
+- If a section doesn't exist in the resume, use empty array [] or empty string ""
+- Dates should use the format "Month Year — Month Year" or "Month Year — Present"
+- Return ONLY valid JSON, no markdown, no code blocks, no explanation`;
+
+  const result = await model.generateContent(prompt);
+  const text = result.response.text().trim();
+  
+  let jsonStr = text;
+  if (jsonStr.startsWith('```')) {
+    jsonStr = jsonStr.replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '');
+  }
+  
+  try {
+    return JSON.parse(jsonStr);
+  } catch (e) {
+    console.error('Resume parse error:', e.message);
+    throw new Error('Failed to parse resume. Please try again or use a different format.');
+  }
+}
