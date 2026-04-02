@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobPilot AI — Resume Builder • Auto-Apply • Cold Email</title>
+  <meta name="description" content="AI-powered job hunting agent that builds resumes, auto-applies to jobs, and sends cold emails.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Animated Background -->
+  <div class="bg-grid"></div>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+  <div class="bg-glow bg-glow-3"></div>
+
+  <!-- Header -->
+  <header class="header" id="header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M16 2L28 8V16C28 23.18 22.58 29.79 16 32C9.42 29.79 4 23.18 4 16V8L16 2Z" fill="url(#grad1)" opacity="0.9"/>
+            <path d="M12 16L15 19L21 13" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="grad1" x1="4" y1="2" x2="28" y2="32">
+                <stop offset="0%" stop-color="#6366f1"/>
+                <stop offset="100%" stop-color="#a855f7"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <span class="logo-text">JobPilot<span class="logo-ai">AI</span></span>
+      </div>
+      <nav class="nav" id="nav">
+        <button class="nav-btn active" data-tab="resume" id="nav-resume">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg>
+          Resume Builder
+        </button>
+        <button class="nav-btn" data-tab="jobs" id="nav-jobs">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/></svg>
+          Job Blaster
+        </button>
+        <button class="nav-btn" data-tab="email" id="nav-email">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          Cold Mailer
+        </button>
+      </nav>
+      <div class="header-status">
+        <div class="status-dot" id="status-dot"></div>
+        <span id="status-text">Connecting...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main" id="main">
+    
+    <!-- ===== RESUME TAB ===== -->
+    <section class="tab-panel active" id="tab-resume">
+      <div class="panel-header">
+        <div>
+          <h1 class="panel-title">Resume Builder</h1>
+          <p class="panel-subtitle">Overleaf-quality PDF • AI-powered tailoring • One-click download</p>
+        </div>
+        <div class="panel-actions">
+          <button class="btn btn-ghost" id="btn-load-sample" title="Load sample data">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            Load Sample
+          </button>
+          <button class="btn btn-primary" id="btn-generate-pdf">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Generate PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="resume-layout">
+        <!-- Resume Form -->
+        <div class="resume-form-container">
+          <div class="card">
+            <div class="card-header">
+              <h3>Personal Information</h3>
+            </div>
+            <div class="card-body">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="r-name">Full Name</label>
+                  <input type="text" id="r-name" placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                  <label for="r-email">Email</label>
+                  <input type="email" id="r-email" placeholder="john@example.com">
+                </div>
+                <div class="form-group">
+                  <label for="r-phone">Phone</label>
+                  <input type="tel" id="r-phone" placeholder="+1-234-567-8900">
+                </div>
+                <div class="form-group">
+                  <label for="r-linkedin">LinkedIn</label>
+                  <input type="text" id="r-linkedin" placeholder="linkedin.com/in/johndoe">
+                </div>
+                <div class="form-group">
+                  <label for="r-github">GitHub</label>
+                  <input type="text" id="r-github" placeholder="github.com/johndoe">
+                </div>
+                <div class="form-group">
+                  <label for="r-portfolio">Portfolio</label>
+                  <input type="text" id="r-portfolio" placeholder="johndoe.dev">
+                </div>
+              </div>
+              <div class="form-group" style="margin-top: 12px;">
+                <label for="r-summary">Professional Summary</label>
+                <textarea id="r-summary" rows="3" placeholder="Brief professional summary..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Education -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Education</h3>
+              <button class="btn btn-sm btn-ghost" id="btn-add-education">+ Add</button>
+            </div>
+            <div class="card-body" id="education-entries">
+              <!-- Dynamically filled -->
+            </div>
+          </div>
+
+          <!-- Experience -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Experience</h3>
+              <button class="btn btn-sm btn-ghost" id="btn-add-experience">+ Add</button>
+            </div>
+            <div class="card-body" id="experience-entries">
+              <!-- Dynamically filled -->
+            </div>
+          </div>
+
+          <!-- Projects -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Projects</h3>
+              <button class="btn btn-sm btn-ghost" id="btn-add-project">+ Add</button>
+            </div>
+            <div class="card-body" id="project-entries">
+              <!-- Dynamically filled -->
+            </div>
+          </div>
+
+          <!-- Skills -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Core Skills</h3>
+            </div>
+            <div class="card-body">
+              <div class="form-group">
+                <label for="r-languages">IVR & Operations</label>
+                <input type="text" id="r-languages" placeholder="IVR/Call Flow Optimization, SLA/AHT/CSAT Governance (comma-separated)">
+              </div>
+              <div class="form-group">
+                <label for="r-frameworks">Technical Support</label>
+                <input type="text" id="r-frameworks" placeholder="L1/L2 Support, Root Cause Analysis (comma-separated)">
+              </div>
+              <div class="form-group">
+                <label for="r-tools">Tools</label>
+                <input type="text" id="r-tools" placeholder="Genesys, Avaya, Cisco, Salesforce (comma-separated)">
+              </div>
+              <div class="form-group">
+                <label for="r-concepts">Management</label>
+                <input type="text" id="r-concepts" placeholder="Team Handling, Resource Planning, Coaching (comma-separated)">
+              </div>
+            </div>
+          </div>
+
+          <!-- Certifications -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Certifications</h3>
+            </div>
+            <div class="card-body">
+              <div class="form-group">
+                <label for="r-certifications">Certifications (one per line)</label>
+                <textarea id="r-certifications" rows="4" placeholder="Microsoft Certified: Azure AI Fundamentals&#10;Google IT Automation with Python"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Tailor -->
+          <div class="card card-accent">
+            <div class="card-header">
+              <h3>🤖 AI Resume Tailor</h3>
+              <span class="badge badge-ai">Gemini AI</span>
+            </div>
+            <div class="card-body">
+              <p class="text-muted" style="margin-bottom: 12px;">Paste a job description and AI will optimize your resume bullet points to match.</p>
+              <div class="form-group">
+                <label for="r-job-desc">Job Description</label>
+                <textarea id="r-job-desc" rows="5" placeholder="Paste the job description here..."></textarea>
+              </div>
+              <button class="btn btn-accent" id="btn-tailor-resume">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                Tailor Resume with AI
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Generated Resumes -->
+        <div class="resume-sidebar">
+          <div class="card">
+            <div class="card-header">
+              <h3>Generated Resumes</h3>
+              <button class="btn btn-sm btn-ghost" id="btn-refresh-resumes">↻</button>
+            </div>
+            <div class="card-body" id="resume-list">
+              <div class="empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:48px;height:48px;opacity:0.3;margin-bottom:8px"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+                <p>No resumes generated yet</p>
+                <p class="text-muted">Fill in your details and click Generate PDF</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== JOBS TAB ===== -->
+    <section class="tab-panel" id="tab-jobs">
+      <div class="panel-header">
+        <div>
+          <h1 class="panel-title">Job Blaster</h1>
+          <p class="panel-subtitle">Paste job URLs • AI analysis • One-click auto-apply</p>
+        </div>
+      </div>
+
+      <div class="jobs-layout">
+        <div class="card">
+          <div class="card-header">
+            <h3>🔗 Add Job URLs</h3>
+          </div>
+          <div class="card-body">
+            <div class="form-group">
+              <label for="job-urls">Job Listing URLs</label>
+              <textarea id="job-urls" rows="4" placeholder="Paste one or more job URLs, one per line...&#10;https://company.com/careers/software-engineer&#10;https://boards.greenhouse.io/company/jobs/12345"></textarea>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btn-analyze-jobs">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                Analyze Jobs
+              </button>
+              <button class="btn btn-accent" id="btn-apply-all">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>
+                Auto-Apply All
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- User Info for Auto-Apply -->
+        <div class="card">
+          <div class="card-header">
+            <h3>👤 Your Application Info</h3>
+          </div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="app-name">Full Name</label>
+                <input type="text" id="app-name" placeholder="Daksh Jeena">
+              </div>
+              <div class="form-group">
+                <label for="app-email">Email</label>
+                <input type="email" id="app-email" placeholder="your@email.com">
+              </div>
+              <div class="form-group">
+                <label for="app-phone">Phone</label>
+                <input type="tel" id="app-phone" placeholder="+91-XXXXXXXXXX">
+              </div>
+              <div class="form-group">
+                <label for="app-linkedin">LinkedIn URL</label>
+                <input type="text" id="app-linkedin" placeholder="https://linkedin.com/in/you">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Job Analysis Results -->
+        <div class="card">
+          <div class="card-header">
+            <h3>📋 Analyzed Jobs</h3>
+            <button class="btn btn-sm btn-ghost" id="btn-refresh-jobs">↻ Refresh</button>
+          </div>
+          <div class="card-body" id="jobs-list">
+            <div class="empty-state">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:48px;height:48px;opacity:0.3;margin-bottom:8px"><path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+              <p>No jobs analyzed yet</p>
+              <p class="text-muted">Paste job URLs above and click Analyze</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Application History -->
+        <div class="card">
+          <div class="card-header">
+            <h3>📊 Application History</h3>
+            <button class="btn btn-sm btn-ghost" id="btn-clear-history">Clear</button>
+          </div>
+          <div class="card-body" id="application-history">
+            <div class="empty-state">
+              <p class="text-muted">Application history will appear here</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== EMAIL TAB ===== -->
+    <section class="tab-panel" id="tab-email">
+      <div class="panel-header">
+        <div>
+          <h1 class="panel-title">Cold Mailer</h1>
+          <p class="panel-subtitle">AI-generated emails • Bulk send • Zero approval needed</p>
+        </div>
+      </div>
+
+      <div class="email-layout">
+        <!-- Compose Email -->
+        <div class="email-compose">
+          <div class="card card-accent">
+            <div class="card-header">
+              <h3>🤖 AI Email Generator</h3>
+              <span class="badge badge-ai">Gemini AI</span>
+            </div>
+            <div class="card-body">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="ai-sender-name">Your Name</label>
+                  <input type="text" id="ai-sender-name" placeholder="Daksh Jeena">
+                </div>
+                <div class="form-group">
+                  <label for="ai-recipient-name">Recipient Name</label>
+                  <input type="text" id="ai-recipient-name" placeholder="Hiring Manager">
+                </div>
+                <div class="form-group">
+                  <label for="ai-company">Company</label>
+                  <input type="text" id="ai-company" placeholder="Google">
+                </div>
+                <div class="form-group">
+                  <label for="ai-position">Position</label>
+                  <input type="text" id="ai-position" placeholder="Software Engineer">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="ai-skills">Key Skills</label>
+                <input type="text" id="ai-skills" placeholder="Node.js, React, Python, AWS">
+              </div>
+              <div class="form-group">
+                <label for="ai-notes">Custom Notes</label>
+                <textarea id="ai-notes" rows="2" placeholder="Any specific things to mention..."></textarea>
+              </div>
+              <button class="btn btn-accent" id="btn-generate-email">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                Generate Email with AI
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>✉️ Compose & Send</h3>
+            </div>
+            <div class="card-body">
+              <div class="form-group">
+                <label for="email-to">To (recipients)</label>
+                <textarea id="email-to" rows="2" placeholder="email1@company.com&#10;email2@company.com&#10;Or: name,email per line for personalization"></textarea>
+              </div>
+              <div class="form-group">
+                <label for="email-subject">Subject</label>
+                <input type="text" id="email-subject" placeholder="{{name}} — Interested in {{position}} at {{company}}">
+              </div>
+              <div class="form-group">
+                <label for="email-body">Email Body (supports HTML & {{variables}})</label>
+                <textarea id="email-body" rows="8" placeholder="<p>Hi {{name}},</p>&#10;<p>I'm reaching out because...</p>"></textarea>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="btn-send-email">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22,2 15,22 11,13 2,9"/></svg>
+                  Send Now
+                </button>
+                <button class="btn btn-ghost" id="btn-send-bulk">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+                  Bulk Send All
+                </button>
+              </div>
+              <p class="text-muted" style="margin-top:8px;font-size:12px;">⚡ Emails are sent immediately — no approval required. Bulk sends are throttled (3s delay).</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Email Log -->
+        <div class="email-log">
+          <div class="card">
+            <div class="card-header">
+              <h3>📬 Email Logs</h3>
+              <div>
+                <button class="btn btn-sm btn-ghost" id="btn-refresh-emails">↻</button>
+                <button class="btn btn-sm btn-ghost" id="btn-clear-emails" style="margin-left:4px;">Clear</button>
+              </div>
+            </div>
+            <div class="card-body" id="email-logs">
+              <div class="empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:48px;height:48px;opacity:0.3;margin-bottom:8px"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                <p>No emails sent yet</p>
+                <p class="text-muted">Compose an email and hit Send</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="loading-spinner">
+      <div class="spinner-ring"></div>
+      <p id="loading-text">Processing...</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

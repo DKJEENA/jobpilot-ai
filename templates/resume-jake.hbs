@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{name}} — Resume</title>
+  <style>
+    /* Jake's Resume - Overleaf LaTeX Style */
+    @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'EB Garamond', 'Times New Roman', 'CMU Serif', serif;
+      font-size: 11pt;
+      line-height: 1.35;
+      color: #000000;
+      background: #ffffff;
+      padding: 0.5in 0.55in 0.5in 0.55in;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Header */
+    .resume-header {
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .resume-header h1 {
+      font-size: 24pt;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      color: #000;
+    }
+
+    .contact-info {
+      font-size: 10pt;
+      color: #333;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 2px 6px;
+    }
+
+    .contact-info a {
+      color: #0066cc;
+      text-decoration: none;
+    }
+
+    .contact-info .separator {
+      color: #666;
+      margin: 0 2px;
+    }
+
+    /* Section */
+    .section {
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: 12pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #000;
+      border-bottom: 1.5px solid #000;
+      padding-bottom: 2px;
+      margin-bottom: 6px;
+    }
+
+    /* Entry (experience, education) */
+    .entry {
+      margin-bottom: 6px;
+    }
+
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .entry-title {
+      font-weight: 700;
+      font-size: 11pt;
+    }
+
+    .entry-subtitle {
+      font-style: italic;
+      font-size: 10.5pt;
+      color: #333;
+    }
+
+    .entry-location {
+      font-style: italic;
+      font-size: 10.5pt;
+      color: #333;
+    }
+
+    .entry-dates {
+      font-size: 10.5pt;
+      color: #333;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .entry-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    /* Bullet list */
+    .bullet-list {
+      list-style: none;
+      padding-left: 12px;
+      margin-top: 2px;
+    }
+
+    .bullet-list li {
+      position: relative;
+      padding-left: 10px;
+      margin-bottom: 1px;
+      font-size: 10.5pt;
+      line-height: 1.4;
+    }
+
+    .bullet-list li::before {
+      content: "•";
+      position: absolute;
+      left: -2px;
+      color: #000;
+      font-weight: bold;
+    }
+
+    /* Project entry */
+    .project-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .project-name {
+      font-weight: 700;
+      font-size: 11pt;
+    }
+
+    .project-tech {
+      font-style: italic;
+      font-size: 10.5pt;
+      color: #444;
+    }
+
+    /* Skills */
+    .skills-list {
+      font-size: 10.5pt;
+    }
+
+    .skill-row {
+      margin-bottom: 2px;
+    }
+
+    .skill-category {
+      font-weight: 700;
+    }
+
+    /* Education highlights */
+    .highlight-list {
+      display: inline;
+      font-size: 10.5pt;
+    }
+
+    /* Print styles */
+    @media print {
+      body {
+        padding: 0.3in 0.5in;
+      }
+      a {
+        color: #0066cc !important;
+      }
+    }
+
+    @page {
+      size: A4;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <div class="resume-header">
+    <h1>{{name}}</h1>
+    <div class="contact-info">
+      {{#if phone}}<span>{{phone}}</span><span class="separator">|</span>{{/if}}
+      {{#if email}}<span><a href="mailto:{{email}}">{{email}}</a></span><span class="separator">|</span>{{/if}}
+      {{#if linkedin}}<span><a href="https://{{linkedin}}">{{linkedin}}</a></span><span class="separator">|</span>{{/if}}
+      {{#if github}}<span><a href="https://{{github}}">{{github}}</a></span>{{/if}}
+      {{#if portfolio}}<span class="separator">|</span><span><a href="https://{{portfolio}}">{{portfolio}}</a></span>{{/if}}
+    </div>
+  </div>
+
+  {{#if summary}}
+  <!-- Summary -->
+  <div class="section">
+    <div class="section-title">Summary</div>
+    <p style="font-size: 10.5pt; padding-left: 2px;">{{summary}}</p>
+  </div>
+  {{/if}}
+
+  {{#if education}}
+  <!-- Education -->
+  <div class="section">
+    <div class="section-title">Education</div>
+    {{#each education}}
+    <div class="entry">
+      <div class="entry-header">
+        <span class="entry-title">{{school}}</span>
+        <span class="entry-dates">{{location}}</span>
+      </div>
+      <div class="entry-row">
+        <span class="entry-subtitle">{{degree}}{{#if gpa}} — GPA: {{gpa}}{{/if}}</span>
+        <span class="entry-dates">{{dates}}</span>
+      </div>
+      {{#if highlights}}
+      <ul class="bullet-list">
+        {{#each highlights}}
+        <li>{{this}}</li>
+        {{/each}}
+      </ul>
+      {{/if}}
+    </div>
+    {{/each}}
+  </div>
+  {{/if}}
+
+  {{#if experience}}
+  <!-- Experience -->
+  <div class="section">
+    <div class="section-title">Experience</div>
+    {{#each experience}}
+    <div class="entry">
+      <div class="entry-header">
+        <span class="entry-title">{{title}}</span>
+        <span class="entry-dates">{{dates}}</span>
+      </div>
+      <div class="entry-row">
+        <span class="entry-subtitle">{{company}}</span>
+        <span class="entry-location">{{location}}</span>
+      </div>
+      {{#if bullets}}
+      <ul class="bullet-list">
+        {{#each bullets}}
+        <li>{{this}}</li>
+        {{/each}}
+      </ul>
+      {{/if}}
+    </div>
+    {{/each}}
+  </div>
+  {{/if}}
+
+  {{#if projects}}
+  <!-- Projects -->
+  <div class="section">
+    <div class="section-title">Projects</div>
+    {{#each projects}}
+    <div class="entry">
+      <div class="project-header">
+        <span class="project-name">{{name}} {{#if technologies}}<span class="project-tech">| {{technologies}}</span>{{/if}}</span>
+      </div>
+      {{#if bullets}}
+      <ul class="bullet-list">
+        {{#each bullets}}
+        <li>{{this}}</li>
+        {{/each}}
+      </ul>
+      {{/if}}
+    </div>
+    {{/each}}
+  </div>
+  {{/if}}
+
+  {{#if skills}}
+  <!-- Skills -->
+  <div class="section">
+    <div class="section-title">Technical Skills</div>
+    <div class="skills-list">
+      {{#if skills.languages}}
+      <div class="skill-row"><span class="skill-category">Languages: </span>{{join skills.languages ", "}}</div>
+      {{/if}}
+      {{#if skills.frameworks}}
+      <div class="skill-row"><span class="skill-category">Frameworks & Libraries: </span>{{join skills.frameworks ", "}}</div>
+      {{/if}}
+      {{#if skills.tools}}
+      <div class="skill-row"><span class="skill-category">Developer Tools: </span>{{join skills.tools ", "}}</div>
+      {{/if}}
+      {{#if skills.concepts}}
+      <div class="skill-row"><span class="skill-category">Concepts: </span>{{join skills.concepts ", "}}</div>
+      {{/if}}
+    </div>
+  </div>
+  {{/if}}
+
+  {{#if certifications}}
+  <!-- Certifications -->
+  <div class="section">
+    <div class="section-title">Certifications</div>
+    <ul class="bullet-list">
+      {{#each certifications}}
+      <li>{{this}}</li>
+      {{/each}}
+    </ul>
+  </div>
+  {{/if}}
+</body>
+</html>
