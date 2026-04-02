@@ -212,38 +212,58 @@ const upload = multer({
 });
 
 // POST upload & parse resume
-router.post('/parse-upload', upload.single('resume'), async (req, res) => {
-  try {
-    if (!req.file) {
-      return res.status(400).json({ error: 'No file uploaded' });
+router.post('/parse-upload', (req, res) => {
+  // Manual multer handling for better error messages
+  upload.single('resume')(req, res, async (multerErr) => {
+    if (multerErr) {
+      console.error('Multer error:', multerErr.message);
+      return res.status(400).json({ error: 'File upload error: ' + multerErr.message });
     }
+    
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: 'No file uploaded. Click "Upload Resume" and select a PDF or TXT file.' });
+      }
 
-    let resumeText = '';
-    const ext = req.file.originalname.split('.').pop().toLowerCase();
+      let resumeText = '';
+      const ext = req.file.originalname.split('.').pop().toLowerCase();
 
-    if (ext === 'txt') {
-      resumeText = req.file.buffer.toString('utf8');
-    } else if (ext === 'pdf') {
-      // Dynamic import pdf-parse
-      const pdfParse = (await import('pdf-parse')).default;
-      const pdfData = await pdfParse(req.file.buffer);
-      resumeText = pdfData.text;
-    } else {
-      // For doc/docx, extract raw text from buffer
-      resumeText = req.file.buffer.toString('utf8').replace(/[^\x20-\x7E\n\r]/g, ' ');
+      if (ext === 'txt') {
+        resumeText = req.file.buffer.toString('utf8');
+      } else if (ext === 'pdf') {
+        try {
+          const pdfjsLib = await import('pdfjs-dist/legacy/build/pdf.mjs');
+          const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(req.file.buffer) });
+          const pdf = await loadingTask.promise;
+          const textParts = [];
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            const pageText = content.items.map(item => item.str).join(' ');
+            textParts.push(pageText);
+          }
+          resumeText = textParts.join('\n');
+        } catch (pdfErr) {
+          console.error('PDF parse error:', pdfErr.message);
+          return res.status(400).json({ error: 'Could not read PDF. Try a text-based PDF (not a scanned image).' });
+        }
+      } else {
+        resumeText = req.file.buffer.toString('utf8').replace(/[^\x20-\x7E\n\r]/g, ' ');
+      }
+
+      if (!resumeText || resumeText.trim().length < 20) {
+        return res.status(400).json({ error: 'Could not extract text from file. Try a different PDF or TXT file.' });
+      }
+
+      console.log(`📄 Parsing uploaded resume (${req.file.originalname}, ${resumeText.length} chars)`);
+      const parsedResume = await parseResumeText(resumeText);
+      res.json({ success: true, resume: parsedResume });
+    } catch (error) {
+      console.error('Resume upload/parse error:', error);
+      res.status(500).json({ error: error.message });
     }
-
-    if (!resumeText || resumeText.trim().length < 20) {
-      return res.status(400).json({ error: 'Could not extract text from file. Try a PDF or TXT file.' });
-    }
-
-    console.log(`📄 Parsing uploaded resume (${req.file.originalname}, ${resumeText.length} chars)`);
-    const parsedResume = await parseResumeText(resumeText);
-    res.json({ success: true, resume: parsedResume });
-  } catch (error) {
-    console.error('Resume upload/parse error:', error);
-    res.status(500).json({ error: error.message });
-  }
+  });
 });
 
 export default router;
+
