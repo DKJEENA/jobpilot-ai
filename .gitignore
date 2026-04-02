@@ -3,3 +3,4 @@ node_modules/
 output/
 db.json
 *.pdf
+create-shortcut.vbs
